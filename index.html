@@ -2012,7 +2012,7 @@ async function showResult(k,expanded=true,shared=false){
   clearTimers();state.phase="result";state.result=k;state.expanded=true;const token=renderToken;setTheme(k);main.className="immersive-main";
   const card=await getCard(k);if(state.phase!=="result"||renderToken!==token)return;
   main.innerHTML=`<section class="immersive-stage reveal-stage card-alone is-summary shared-result entrance" id="resultStage"><div class="journey-card" id="journeyCard"><img src="${card.url}" width="840" height="1420" alt="${COL[k][0]}色彩牌"></div><article class="result-message">${resultMessage(k,shared)}</article></section>${productHTML()}`;
-  bindResultActions(k);sizeResultStage();$("#resultStage").classList.add("is-settled");scrollToMain();focusHeading();
+  bindResultActions(k);sizeResultStage();$("#resultStage").classList.add("is-settled");scrollToMain();focusHeading();if(location.hash==="#product")setTimeout(()=>$("#resultProduct")?.scrollIntoView({block:"start"}),400);
 }
 window.addEventListener("resize",()=>{positionRouteChoices();if(state.phase==="ready-to-print"){cancelSwipeGesture?.();positionJourneyCard();}if(state.phase==="result")sizeResultStage();});
 
