@@ -956,6 +956,10 @@ body{isolation:isolate;overflow-x:hidden}
 @media(max-width:360px){.ig-label{font-size:12.5px;padding:5px 10px}}
 .product-variant-image{aspect-ratio:2.25}.result-product .product-photo .product-variant-image img{filter:drop-shadow(0 8px 12px #35465b29)}
 @media(max-width:700px){.ig-label{font-size:12.5px;padding:5px 10px;letter-spacing:.03em}}
+/* v44: labels sit above the tiles */
+.ig-item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ig-label{position:static;transform:none;margin:0;padding:0;background:none;box-shadow:none;text-align:center;color:#35465b;font-size:16px;font-weight:800;letter-spacing:.08em}
+@media(max-width:700px){.ig-label{font-size:14.5px;padding:0;letter-spacing:.06em}}
 
 </style>
   
@@ -1952,7 +1956,7 @@ function productVariantsHTML(){
 const igIcon={video:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg>',album:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h10.5A2.5 2.5 0 0 1 21 6.5V17"/></svg>'};
 function igFeedHTML(){
   const posts=window.IG_POSTS||[];
-  return `<section class="ig-feed" aria-label="Instagram 商品介紹"><header class="ig-head"><img class="ig-avatar" src="${ASSET.logo}" alt="" width="44" height="44"><div class="ig-who"><b>huahuas_official</b><span>看更多商品介紹</span></div><a class="ig-follow" href="${IG_PROFILE}" target="_blank" rel="noopener noreferrer">${svg("instagram")}<span>前往 IG</span></a></header>${posts.length?`<div class="ig-grid">${posts.map((post,i)=>`<button class="ig-tile" data-ig="${i}" aria-label="查看 IG 貼文：${post.label||post.title}"><img src="${post.cover}" alt="" loading="lazy">${post.label?`<span class="ig-label">＼ ${post.label} ／</span>`:""}${post.reel?`<span class="ig-badge">${igIcon.video}</span>`:post.images.length>1?`<span class="ig-badge">${igIcon.album}</span>`:""}</button>`).join("")}</div>`:""}</section>`;
+  return `<section class="ig-feed" aria-label="Instagram 商品介紹"><header class="ig-head"><img class="ig-avatar" src="${ASSET.logo}" alt="" width="44" height="44"><div class="ig-who"><b>huahuas_official</b><span>看更多商品介紹</span></div><a class="ig-follow" href="${IG_PROFILE}" target="_blank" rel="noopener noreferrer">${svg("instagram")}<span>前往 IG</span></a></header>${posts.length?`<div class="ig-grid">${posts.map((post,i)=>`<div class="ig-item">${post.label?`<p class="ig-label">＼ ${post.label} ／</p>`:""}<button class="ig-tile" data-ig="${i}" aria-label="查看 IG 貼文：${post.label||post.title}"><img src="${post.cover}" alt="" loading="lazy">${post.reel?`<span class="ig-badge">${igIcon.video}</span>`:post.images.length>1?`<span class="ig-badge">${igIcon.album}</span>`:""}</button></div>`).join("")}</div>`:""}</section>`;
 }
 function igMediaHTML(post,index){
   if(post.reel)return `<a class="ig-reel" href="${post.url}" target="_blank" rel="noopener noreferrer"><img src="${post.cover}" alt="${post.title}"><span class="ig-play">${igIcon.video}<b>到 Instagram 播放影片</b></span></a>`;
