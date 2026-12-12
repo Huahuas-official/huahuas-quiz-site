@@ -978,6 +978,14 @@ body{isolation:isolate;overflow-x:hidden}
 }
 @media(max-width:700px) and (max-height:620px){.quiz .question-panel h2{font-size:20px;margin-bottom:12px}.quiz .option{min-height:50px;padding:9px 13px;font-size:13.5px}}
 @media(max-width:700px){.quiz .options{gap:9px}.question-nav{margin-top:14px}}
+/* v46: smoother showcase — fade camera with the rise, slide the reading up after the card settles */
+.is-showcase .camera-layer,.is-showcase .print-camera-window{opacity:0;transition:opacity .45s ease}
+.is-showcase .swipe-zone{opacity:0;pointer-events:none}
+.is-showcase .journey-card{z-index:8;will-change:transform}
+.is-showcase .journey-card img{filter:none}
+.is-settling:not(.is-summary) .result-message{transform:translateY(46px)}
+.is-settling.is-summary .result-message{transition:opacity .55s .55s,transform .75s .5s cubic-bezier(.2,.7,.25,1)!important;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.is-settling .result-message{transition:none!important;transform:none!important}}
 
 </style>
   
@@ -2095,28 +2103,35 @@ function revealSummary(k){
   // coordinates do not drift when the reading section becomes taller.
   sizeResultStage(false);stage.classList.add("is-summary");$("#resultProduct").hidden=false;$("#productDivider").hidden=false;
   const p=summaryCardPosition(stage,card),mobile=matchMedia("(max-width:700px)").matches,token=renderToken;
-  animateCard(card,cardTransform(card,p.x,p.y,1,mobile?0:-2),stage.classList.contains("is-settling")?900:(mobile?260:680),"none").then(()=>{if(token===renderToken){card.style.clipPath="none";stage.classList.add("is-settled");}});
+  animateCard(card,cardTransform(card,p.x,p.y,1,mobile?0:-2),stage.classList.contains("is-settling")?850:(mobile?260:680),"none").then(()=>{if(token===renderToken){card.style.clipPath="none";stage.classList.add("is-settled");}});
   $("#journeyStatus").textContent=`你的色彩是${COL[k][0]}，解說已展開`;
   phaseTimer=setTimeout(()=>stage.querySelector("h2")?.focus({preventScroll:true}),reducedMotion.matches?0:700);
 }
 function printResult(k,pulled=0){
   if(state.phase!=="ready-to-print")return;
-  const g=journeyGeometry||positionJourneyCard(false);clearTimers();state.phase="printing";
-  const stage=$("#resultStage"),zone=$("#swipeZone"),card=$("#journeyCard"),token=renderToken,duration=Math.round(640-300*Math.max(0,Math.min(1,pulled)));
-  zone.disabled=true;zone.classList.remove("ready");stage.classList.remove("is-pulling");stage.classList.add("is-ejecting","camera-departing");$("#journeyStatus").textContent="色彩牌正在滑出";
-  animateCard(card,cardTransform(card,stage.clientWidth/2,g.ejectCenter),reducedMotion.matches?0:duration).then(()=>{
+  journeyGeometry||positionJourneyCard(false);clearTimers();state.phase="printing";
+  const stage=$("#resultStage"),zone=$("#swipeZone"),card=$("#journeyCard"),token=renderToken;
+  zone.disabled=true;zone.classList.remove("ready");stage.classList.remove("is-pulling");stage.classList.add("is-ejecting","camera-departing","is-showcase","is-settling");$("#journeyStatus").textContent="色彩牌正在滑出";
+  // One continuous move: the card shoots up past the centre, then drops back to the centre at full-screen size
+  // while the camera fades; it holds briefly, then revealSummary shrinks it into place as the reading slides up.
+  const top=Math.max(0,stage.getBoundingClientRect().top),room=Math.min(innerHeight-top,stage.clientHeight),cx=stage.clientWidth/2,cy=room/2;
+  const zoom=Math.max(1.05,Math.min(1.5,(innerWidth*.92)/card.offsetWidth,(room-44)/card.offsetHeight));
+  const lift=Math.min(110,room*.16),from=getComputedStyle(card).transform,fromClip=getComputedStyle(card).clipPath;
+  const peak=cardTransform(card,cx,cy-lift,zoom*.9),full=cardTransform(card,cx,cy,zoom);
+  const done=()=>{
     if(token!==renderToken||state.phase!=="printing")return;
     card.style.clipPath="none";stage.classList.add("card-alone");setTheme(k);$("#journeyStatus").textContent="色彩牌已顯影";
-    if(reducedMotion.matches){revealSummary(k);return;}
-    // Showcase beat: the card grows to fill the screen while the camera fades, holds, then settles back.
-    const top=Math.max(0,stage.getBoundingClientRect().top),room=Math.min(innerHeight-top,stage.clientHeight),cx=stage.clientWidth/2,cy=room/2;
-    const zoom=Math.min(1.5,(innerWidth*.92)/card.offsetWidth,(room-44)/card.offsetHeight);
-    stage.classList.add("is-showcase");
-    animateCard(card,cardTransform(card,cx,cy,Math.max(1.08,zoom)),760).then(()=>{
-      if(token!==renderToken||state.phase!=="printing")return;
-      phaseTimer=setTimeout(()=>{if(token===renderToken){stage.classList.add("is-settling");revealSummary(k);}},650);
-    });
-  });
+    phaseTimer=setTimeout(()=>{if(token===renderToken)revealSummary(k);},reducedMotion.matches?0:520);
+  };
+  cardAnimation?.cancel();card.style.transform=full;card.style.clipPath="inset(0px 0px 0px 0px)";
+  if(reducedMotion.matches){done();return;}
+  const ease=Math.max(0,Math.min(1,pulled));
+  cardAnimation=card.animate([
+    {transform:from,clipPath:fromClip,offset:0,easing:"cubic-bezier(.2,.7,.3,1)"},
+    {transform:peak,clipPath:"inset(0px 0px 0px 0px)",offset:.48,easing:"cubic-bezier(.45,0,.25,1)"},
+    {transform:full,clipPath:"inset(0px 0px 0px 0px)",offset:1}
+  ],{duration:Math.round(1050-200*ease),fill:"none"});
+  cardAnimation.finished.then(done).catch(()=>{});
 }
 async function showResult(k,expanded=true,shared=false){
   clearTimers();state.phase="result";state.result=k;state.expanded=true;const token=renderToken;setTheme(k);main.className="immersive-main";
