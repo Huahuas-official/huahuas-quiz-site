@@ -1752,6 +1752,10 @@ const dateStamp=[recordDate.getFullYear(),String(recordDate.getMonth()+1).padSta
 function scoreAnswers(answers){
   return scoreDetails(answers)?.winner??null;
 }
+function scoreTieOrder(answers){
+  const start=answers.reduce((sum,option)=>sum+option,0)%SCORE_QUESTION_PRIORITY.length;
+  return [...SCORE_QUESTION_PRIORITY.slice(start),...SCORE_QUESTION_PRIORITY.slice(0,start)];
+}
 function scoreDetails(answers){
   if(!Array.isArray(answers)||answers.length!==Q.length||!Array.from({length:Q.length},(_,qi)=>answers[qi]).every((option,qi)=>Number.isInteger(option)&&option>=0&&option<Q[qi][2].length))return null;
   const opportunities=Array(COL.length).fill(0),hits=Array(COL.length).fill(0),coreHits=Array(COL.length).fill(0);
@@ -1768,7 +1772,11 @@ function scoreDetails(answers){
   const byCoverage=byHits.filter(c=>opportunities[c]===fewestOpportunities);
   const strongestCore=Math.max(...byCoverage.map(c=>coreHits[c]));
   const byCore=byCoverage.filter(c=>coreHits[c]===strongestCore);
-  const decisiveQuestion=byCore.length>1?SCORE_QUESTION_PRIORITY.find(qi=>byCore.includes(selected[qi])):null;
+  // Exact ties are equally supported by the answers. The question checked first
+  // rotates with the answer pattern so no card is favoured by a fixed order;
+  // the winner is still a card the person actually chose.
+  const tieOrder=scoreTieOrder(answers);
+  const decisiveQuestion=byCore.length>1?tieOrder.find(qi=>byCore.includes(selected[qi])):null;
   const winner=byCore.length===1?byCore[0]:selected[decisiveQuestion];
   return {winner,hits,opportunities,coreHits,selected,byHits,byCoverage,byCore,decisiveQuestion,
     decisiveRule:byHits.length===1?"votes":byCoverage.length===1?"coverage":byCore.length===1?"core":"current-behaviour"};
