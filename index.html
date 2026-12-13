@@ -1006,6 +1006,18 @@ body{isolation:isolate;overflow-x:hidden}
 }
 /* v50: tighter gap above the product divider */
 @media(max-width:700px){.product-divider{margin-top:16px}}
+/* v51: phone popup — stable sizes while in-app browsers hide/show their toolbars.
+   dvh changes during scroll in LINE/IG/Safari, which re-sized the photo mid-scroll
+   and let it slide over the caption header; svh is fixed. Stack as plain blocks. */
+@media(max-width:700px){
+ .ig-modal{height:100vh;height:100svh;max-height:100vh;max-height:100svh;overflow-y:auto;overscroll-behavior:contain}
+ .ig-modal[open]{display:block}
+ .ig-modal-media{width:min(100%,calc(62vh * var(--ig-ratio)));width:min(100%,calc(62svh * var(--ig-ratio)));height:auto;max-height:none;aspect-ratio:var(--ig-ratio);margin:0 auto;overflow:hidden;contain:layout paint}
+ .ig-modal-media img,.ig-modal-media video,.ig-reel img{max-height:none}
+ .ig-modal-side{display:block;height:auto;position:relative;z-index:1;background:#fff}
+ .ig-modal-side header{display:flex}
+ .ig-modal-side footer{display:flex}
+}
 
 </style>
   
