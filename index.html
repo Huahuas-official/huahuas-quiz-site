@@ -1121,6 +1121,8 @@ body{isolation:isolate;overflow-x:hidden}
 .result-message .event-card .event-tags,.event-tags{gap:8px;padding:0;background:none;color:#35465b;font-size:13px}
 .event-tags span{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#eef0f4;color:#35465b;font-weight:800;line-height:1.4}
 @media(max-width:360px){.result-message .event-card .event-tags,.event-tags{gap:6px;font-size:12px}.event-tags span{padding:4px 9px}}
+/* v62: the eight-card gallery button only appears once the reading is shown */
+body:not(.show-gallery) #galleryButton{visibility:hidden;pointer-events:none}
 
 </style>
   
@@ -1941,6 +1943,7 @@ function typeTitle(heading,{delay=120}={}){
 reducedMotion.addEventListener("change",()=>{if(reducedMotion.matches)finishTitleTyping();});
 function toast(text){clearTimeout(toastTimer);const box=$("#toast");box.textContent=text;box.classList.add("visible");toastTimer=setTimeout(()=>box.classList.remove("visible"),5500);}
 function setTheme(k=8){
+  document.body.classList.toggle("show-gallery",state.phase==="result");
   document.body.classList.toggle("is-quizzing",state.phase==="quiz");
   document.body.classList.toggle("is-result",Number.isInteger(k)&&k>=0&&k<COL.length&&["printing","result"].includes(state.phase));
   const color=COL[k]||[null,"#e8a4ad","#f8eee2"];
@@ -2248,7 +2251,7 @@ function finishQuiz(){
 }
 function revealSummary(k){
   const stage=$("#resultStage"),card=$("#journeyCard");if(!stage||!card)return;
-  state.phase="result";state.expanded=true;stage.querySelector(".result-message").hidden=false;
+  state.phase="result";state.expanded=true;document.body.classList.add("show-gallery");stage.querySelector(".result-message").hidden=false;
   // Set the final document height once. The card is anchored at (0,0), so its
   // coordinates do not drift when the reading section becomes taller.
   sizeResultStage(false);stage.classList.add("is-summary");$("#resultProduct").hidden=false;$("#productDivider").hidden=false;
