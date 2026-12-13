@@ -2515,7 +2515,7 @@ $("#galleryButton").onclick=()=>openGallery();
 // mailto: does nothing in in-app browsers or without a mail app, so show the address with copy and open options.
 $("#mailLink").onclick=event=>{
   event.preventDefault();const address=$("#mailLink").href.replace(/^mailto:/,"");
-  openSheet("聯絡花畫室","有任何問題或合作邀約，歡迎寄信給我們。",`<p class="mail-address" id="mailAddress"></p><div class="share-options"><button class="share-option" id="mailCopy">${svg("link")}<span><b>複製信箱</b><small>貼到你常用的信箱寄信</small></span></button><a class="share-option" href="mailto:${address}">${svg("mail")}<span><b>開啟郵件 App</b><small>直接用手機或電腦的郵件寄信</small></span></a></div>`);
+  openSheet("聯絡花畫室","有任何問題或合作邀約，歡迎寄信給我們。",`<p class="mail-address" id="mailAddress"></p><div class="share-options"><button class="share-option" id="mailCopy">${svg("link")}<span><b>複製信箱</b></span></button><a class="share-option" href="mailto:${address}">${svg("mail")}<span><b>開啟郵件 App</b></span></a></div>`);
   $("#mailAddress").textContent=address;
   $("#mailCopy").onclick=async()=>{if(await copyText(address)){sheet.close();toast("信箱已複製。");}else{const r=document.createRange();r.selectNodeContents($("#mailAddress"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast("請長按信箱地址複製。");}};
 };
