@@ -1962,7 +1962,9 @@ function captureViewfinder(){
 }
 // Phrases wrap as whole units, so a line never ends on a single stray character.
 function phraseHTML(parts){return parts.map(t=>`<span class="phrase">${t}</span>`).join("");}
-function questionTheme(qi){return {love:0,self:4,grow:1,hard:2}[Q[qi][0]];}
+// Each of the six questions has its own colour (progress bar and page tint).
+const QUESTION_COLOURS=[0,4,1,3,2,5];
+function questionTheme(qi){return QUESTION_COLOURS[qi%QUESTION_COLOURS.length];}
 function progressHTML(){return state.order.map((qi,i)=>`<span class="progress-segment${i<=state.pos||state.answers[qi]!=null?" visited":""}" style="--step-color:${COL[questionTheme(qi)][1]}" data-step="${i}"></span>`).join("");}
 function renderQuestion(){
   clearTimeout(advanceTimer);advanceTimer=null;
