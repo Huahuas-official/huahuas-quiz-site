@@ -1158,7 +1158,7 @@ body:not(.show-gallery) #galleryButton{visibility:hidden;pointer-events:none}
 .inapp-hint svg{width:14px;height:14px}
 
 /* v65: desktop event card centred on the page (mobile unchanged) */
-@media(min-width:701px){.result-message .event-card{transform:translateX(var(--event-shift,0px))}}
+@media(min-width:701px){.result-message .event-card{transform:translateX(var(--event-shift,0px));width:var(--event-width,auto);max-width:none;box-sizing:border-box}.result-message .event-card>*{max-width:620px;margin-left:auto;margin-right:auto}}
 
 </style>
   
@@ -2065,9 +2065,7 @@ function sizeResultStage(reposition=true){
   if(stage&&message&&card){
     const mobile=matchMedia("(max-width:700px)").matches,readingTop=mobile?card.offsetHeight+60:50;
     stage.style.setProperty("--reading-top",`${readingTop}px`);
-    // Desktop: the event card sits in the reading column; shift it to the page centre.
-    const ev=message.querySelector(".event-card");
-    if(ev){if(mobile)stage.style.removeProperty("--event-shift");else{const sr=stage.getBoundingClientRect(),mr=message.getBoundingClientRect();stage.style.setProperty("--event-shift",`${Math.round(sr.left+sr.width/2-(mr.left+mr.width/2))}px`);}}
+    layoutEventCard(stage,message,mobile);
     stage.style.setProperty("--expanded-height",`${mobile?readingTop+message.scrollHeight+8:Math.max(720,message.scrollHeight+100)}px`);
     if(reposition&&state.phase==="result"&&cardAnimation?.playState!=="running"){
       const p=summaryCardPosition(stage,card);card.style.transform=cardTransform(card,p.x,p.y,1,mobile?0:-2);card.style.clipPath="none";
@@ -2454,6 +2452,16 @@ document.addEventListener("click",e=>{
   else if(/instagram\.com/.test(a.href)&&a.closest("footer"))track("ig_click",{link_place:"footer"});
   else if(/instagram\.com\/(p|reel)\//.test(a.href))track("ig_click",{link_place:"post"});
 },true);
+
+// Desktop: the event card lives in the reading column, but is drawn at the product box's
+// left/right edges so it lines up with the section below. Mobile keeps the normal flow.
+function layoutEventCard(stage,message,mobile){
+  const ev=message.querySelector(".event-card"),prod=$("#resultProduct");if(!ev)return;
+  if(mobile||!prod){stage.style.removeProperty("--event-shift");stage.style.removeProperty("--event-width");return;}
+  const hidden=prod.hidden;prod.hidden=false;const pr=prod.getBoundingClientRect();prod.hidden=hidden;
+  const mr=message.getBoundingClientRect();if(!pr.width)return;
+  stage.style.setProperty("--event-shift",`${Math.round(pr.left-mr.left)}px`);stage.style.setProperty("--event-width",`${Math.round(pr.width)}px`);
+}
 
 </script>
 </body>
