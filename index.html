@@ -1160,6 +1160,10 @@ body:not(.show-gallery) #galleryButton{visibility:hidden;pointer-events:none}
 /* v65: desktop event card centred on the page (mobile unchanged) */
 @media(min-width:701px){.result-message .event-card{transform:translateX(var(--event-shift,0px));width:var(--event-width,auto);max-width:none;box-sizing:border-box}.result-message .event-card>*{max-width:620px;margin-left:auto;margin-right:auto}}
 
+/* v66: no focus ring on the IG popup media for mouse/touch users */
+.ig-modal-media :focus:not(:focus-visible),.ig-modal :focus:not(:focus-visible){outline:none}
+.ig-modal:focus,.ig-modal:focus-visible{outline:none}
+
 </style>
   
   
@@ -1195,7 +1199,7 @@ body:not(.show-gallery) #galleryButton{visibility:hidden;pointer-events:none}
   </footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="galleryDialog" aria-labelledby="galleryTitle"></dialog>
-  <dialog id="igDialog" class="ig-modal" aria-label="Instagram 貼文"></dialog>
+  <dialog id="igDialog" class="ig-modal" aria-label="Instagram 貼文" autofocus tabindex="-1"></dialog>
   <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle"></dialog>
   <script>
 // Instagram posts shown as a grid under the product (from huahuas_official). Media in src/ig/.
@@ -2052,7 +2056,7 @@ function openIgPost(i){
   $("#igClose").onclick=()=>dlg.close();
   dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
   dlg.onclose=()=>{dlg.querySelector("video")?.pause();};
-  dlg.showModal();
+  dlg.showModal();dlg.focus({preventScroll:true});
 }
 function escapeHTML(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function watchInstagramFeed(){
