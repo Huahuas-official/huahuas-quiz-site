@@ -1117,6 +1117,10 @@ body{isolation:isolate;overflow-x:hidden}
 .result-product .product-storage{margin:18px 0 0!important;line-height:1.5}
 .result-product .product-more{margin-top:14px!important}
 .result-product .ig-feed{margin-top:14px}
+/* v60: date and booth as two grey pills on one row */
+.result-message .event-card .event-tags,.event-tags{gap:8px;padding:0;background:none;color:#35465b;font-size:13px}
+.event-tags span{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#eef0f4;color:#35465b;font-weight:800;line-height:1.4}
+@media(max-width:360px){.result-message .event-card .event-tags,.event-tags{gap:6px;font-size:12px}.event-tags span{padding:4px 9px}}
 
 </style>
   
@@ -2470,7 +2474,7 @@ function shareGuideHTML(){
 }
 function eventCardHTML(){
   if(Date.now()>=EVENT_ENDS)return "";
-  return `<aside class="event-card" aria-label="畫博限定活動"><p class="event-title">🎁 畫博限定｜分享領小禮物</p><p class="event-tags"><span>📅 12/24–12/27</span><i aria-hidden="true"></i><span>📍 C-427 花畫室</span></p><ol class="event-steps"><li>把你的色卡分享到 <b>IG 限時動態</b></li><li class="event-step-tag"><span class="event-ig-word">限動</span>標註 <button class="event-handle" id="eventCopy" type="button" aria-label="複製 @huahuas_official">@huahuas_official<span>複製</span></button></li><li>到攤位出示限動，領取小禮物</li></ol><p class="event-note"><span class="event-note-label">小提醒</span>現在先分享，活動期間再來領也可以</p>${shareGuideHTML()}<button class="event-share" id="eventShare" type="button">${svg("instagram")}<span>分享到 IG 限動</span></button></aside>`;
+  return `<aside class="event-card" aria-label="畫博限定活動"><p class="event-title">🎁 畫博限定｜分享領小禮物</p><p class="event-tags"><span>📅 12/24–12/27</span><span>📍 C-427 花畫室</span></p><ol class="event-steps"><li>把你的色卡分享到 <b>IG 限時動態</b></li><li class="event-step-tag"><span class="event-ig-word">限動</span>標註 <button class="event-handle" id="eventCopy" type="button" aria-label="複製 @huahuas_official">@huahuas_official<span>複製</span></button></li><li>到攤位出示限動，領取小禮物</li></ol><p class="event-note"><span class="event-note-label">小提醒</span>現在先分享，活動期間再來領也可以</p>${shareGuideHTML()}<button class="event-share" id="eventShare" type="button">${svg("instagram")}<span>分享到 IG 限動</span></button></aside>`;
 }
 function bindEventCard(k){
   const share=$("#eventShare"),copy=$("#eventCopy");if(!share)return;
