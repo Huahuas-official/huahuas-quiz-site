@@ -1164,6 +1164,9 @@ body:not(.show-gallery) #galleryButton{visibility:hidden;pointer-events:none}
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W2VQ24GC');</script>
   <!-- End Google Tag Manager -->
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-92X4YNC6C7"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-92X4YNC6C7');</script>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W2VQ24GC" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -2432,7 +2435,12 @@ if(sharedCard!==null&&/^[0-7]$/.test(sharedCard)){const pending=showResult(Numbe
 // Analytics: events go to Google Tag Manager's dataLayer (container in index.html).
 // Only counts and the drawn card are sent; individual answers are never sent.
 function cardParams(k){return{card_id:k,card_name:COL[k][0],card_key:CARD_FILE_NAMES[k]};}
-function track(name,params={}){try{(window.dataLayer=window.dataLayer||[]).push({event:name,...params});}catch(e){}}
+function track(name,params={}){try{
+  (window.dataLayer=window.dataLayer||[]).push({event:name,...params});
+  if(typeof window.gtag==="function"){window.gtag("event",name,params);
+    // One event per card as well, so card counts show in GA4 without extra setup.
+    if(name==="quiz_complete")window.gtag("event","card_"+params.card_key,{card_name:params.card_name});}
+}catch(e){}}
 document.addEventListener("click",e=>{
   const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
   if(a.classList.contains("product-more"))track("shop_click");
