@@ -1160,6 +1160,8 @@ body:not(.show-gallery) #galleryButton{visibility:hidden;pointer-events:none}
 .ig-modal:focus,.ig-modal:focus-visible{outline:none}
 /* v67: product model names as capsules, like the event card tags */
 .product-variant-name{width:fit-content;margin:10px auto 0;padding:5px 14px;border-radius:999px;background:#eef0f4;color:#35465b;font-weight:800;line-height:1.4;text-align:center}
+/* Tap anywhere to enter once the camera is ready */
+.viewfinder-stage.focusing-route:not(.is-capturing){cursor:pointer}
 
 </style>
   
@@ -1802,6 +1804,8 @@ function enterViewfinder(){
   state.phase="opening-route";document.body.classList.add("viewfinder-mode");main.className="viewfinder-main";
   main.innerHTML=`<section class="viewfinder-stage route-opening" aria-label="霧與風中的人生三岔路"><div class="focus-world"><img class="focus-world-art" src="${ASSET.scene}" alt="站在平坦的路口前，左右道路橫向展開，路旁有一塊霧白告示牌與灰色桿子"><div class="world-mist mist-one"></div><div class="world-mist mist-two"></div><div class="world-mist mist-three"></div><svg class="wind-lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M-200 480C80 370 193 515 434 432S836 423 1200 305"/><path d="M-180 653C134 555 260 677 531 587S965 610 1190 492"/></svg></div><header class="viewfinder-hud"><button id="leaveViewfinder" class="viewfinder-back" aria-label="返回相機">${svg("back")}</button><span class="viewfinder-wordmark"><img src="${ASSET.logo}" alt="" class="viewfinder-logo">Huahuas</span><span class="rec-indicator"><i></i> REC</span></header><div class="viewfinder-specs"><span>1080P · AUTO</span><span>AF-S</span></div><div class="focus-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="focus-target" aria-hidden="true"><i></i><i></i><i></i><i></i><span>＋</span></div><div class="viewfinder-thought"><h1 tabindex="-1">遇到人生交叉入口時，<br>你會選擇往哪走？</h1></div><div class="route-choices" role="group" aria-label="選一條想走的路">${routeArrowHTML("left","往左邊的路走")}${routeArrowHTML("straight","往前方的路走")}${routeArrowHTML("right","往右邊的路走")}</div><div class="route-guide" id="routeGuide"><p id="routeHelp">滑動箭頭，選一條想走的路</p><span class="sr-only">也可點選箭頭，或用 Tab 聚焦箭頭後按 Enter。</span></div><footer class="viewfinder-controls" hidden><div class="capture-prompt" id="captureHint">選擇進入<i aria-hidden="true"></i></div><button class="viewfinder-shutter" id="viewfinderShutter" disabled aria-labelledby="captureHint"><span></span></button><div class="viewfinder-exposure"><span>ISO 400</span><span>1/125</span><span>F 2.8</span></div></footer><div class="walk-through-mist" aria-hidden="true"></div><div class="viewfinder-capture-fog" aria-hidden="true"></div><div class="dream-eyelid eyelid-top" aria-hidden="true"></div><div class="dream-eyelid eyelid-bottom" aria-hidden="true"></div><p class="sr-only" id="routeStatus" role="status" aria-live="polite">請選一條想走的路。</p></section>`;
   $("#leaveViewfinder").onclick=intro;$("#viewfinderShutter").onclick=captureViewfinder;
+  // Once the camera is ready, a tap anywhere on the scene (not only the shutter) enters the quiz.
+  $(".viewfinder-stage").addEventListener("click",event=>{if(state.phase==="focusing"&&!event.target.closest("#leaveViewfinder,#viewfinderShutter"))captureViewfinder();});
   setupRouteChoices();positionRouteChoices();
   typeTitle(main.querySelector("h1"),{delay:800});
   $("#dreamVeil").className="dream-veil";
